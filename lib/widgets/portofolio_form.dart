@@ -62,12 +62,16 @@ class PortfolioForm extends StatefulWidget {
     required this.successTitle,
     required this.fields,
     required this.send,
+    this.listPageBuilder,
   });
 
   final String title;
   final String successTitle;
   final List<Widget> fields;
   final Future<List<String>> Function(ApiClient api, String token) send;
+
+  // Form dapat menentukan halaman tujuan untuk tombol Lihat daftar.
+  final WidgetBuilder? listPageBuilder;
 
   @override
   State<PortfolioForm> createState() => _PortfolioFormState();
@@ -99,7 +103,8 @@ class _PortfolioFormState extends State<PortfolioForm> {
       final summary = await widget.send(context.read<ApiClient>(), token);
       if (!mounted) return;
 
-      await showDialog<void>(
+      final listPageBuilder = widget.listPageBuilder;
+      final openList = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(widget.successTitle),
@@ -112,13 +117,28 @@ class _PortfolioFormState extends State<PortfolioForm> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('OK'),
             ),
+            if (listPageBuilder != null)
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Lihat daftar'),
+              ),
           ],
         ),
       );
-      if (mounted) form.reset();
+
+      if (!mounted) return;
+      form.reset();
+
+      if (openList == true && listPageBuilder != null) {
+        // Halaman daftar yang baru akan mengambil data melalui initState().
+        Navigator.of(context).pushAndRemoveUntil<void>(
+          MaterialPageRoute<void>(builder: listPageBuilder),
+          (route) => route.isFirst,
+        );
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
 
