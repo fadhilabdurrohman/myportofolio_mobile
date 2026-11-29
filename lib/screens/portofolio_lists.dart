@@ -44,18 +44,7 @@ class ExperienceListScreen extends StatelessWidget {
       name: (e) => e.title,
       subtitle: (e) =>
           '${e.organization} · ${e.categoryLabel}\n${e.description}',
-      detail: (e) => _DetailPage(
-        title: e.title,
-        imageUrl: e.thumbnail,
-        fields: {
-          'Organisasi': e.organization,
-          'Kategori': e.categoryLabel,
-          'Tanggal mulai': e.startedAt,
-          'Tanggal selesai': e.endedAt ?? 'Masih berlangsung',
-          'Deskripsi': e.description,
-          'Jumlah bintang': '${e.starCount}',
-        },
-      ),
+      detail: (e) => ExperienceDetailScreen(experience: e),
     );
   }
 }
@@ -210,6 +199,31 @@ class _DetailPage extends StatelessWidget {
               ),
         ],
       ),
+    );
+  }
+}
+
+class ExperienceDetailScreen extends StatelessWidget {
+  const ExperienceDetailScreen({super.key, required this.experience});
+  final Experience experience;
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbnail = experience.thumbnail?.trim() ?? '';
+
+    return _DetailPage(
+      title: experience.title, 
+      imageUrl: thumbnail,
+      fields: {
+        'ID': experience.id ?? 'Tidak tersedia',
+        'Organisasi': experience.organization,
+        'Kategori': experience.categoryLabel,
+        'Tanggal mulai': experience.startedAt,
+        'Tanggal selesai': experience.endedAt ?? 'Masih berlangsung',
+        'Deskripsi': experience.description,
+        'URL gambar': thumbnail.isEmpty ? 'Tidak ada gambar' : thumbnail,
+        'Jumlah bintang': '${experience.starCount}',
+      },
     );
   }
 }
