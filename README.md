@@ -1,5 +1,7 @@
 # MyPortofolio Mobile
 
+[![CI](https://github.com/fadhilabdurrohman/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/fadhilabdurrohman/myportofolio_mobile/actions/workflows/main.yaml)
+
 Aplikasi portofolio mobile yang dikembangkan dengan Flutter untuk memenuhi Tutorial dan Individual Assignment pada mata kuliah Pemrograman Berbasis Platform (CSGE602022) Ganjil 2026/2027.
 
 ## Identitas
@@ -23,36 +25,38 @@ Aplikasi portofolio mobile yang dikembangkan dengan Flutter untuk memenuhi Tutor
 
 - [Tugas 7](./tugas/tugas7.md)
 - [Tugas 8](./tugas/tugas8.md)
+- [Tugas 9](./tugas/tugas9.md)
 
-## Tugas 8
+## Tugas 9
 
 ### Pertanyaan Reflektif
 
-> 1. Jelaskan perbedaan antara `Navigator.push()`, `Navigator.pushReplacement()`, dan `Navigator.pop()`. Metode apa yang digunakan untuk membuka formulir dari kartu aksi? Jelaskan juga bagaimana opsi Home di drawer membawa pengguna kembali ke halaman utama.
+> 1. Mengapa kita menggunakan `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` alih-alih mengirim objek `Map<String, dynamic>` mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.
 
-1. `Navigator.push()` menambahkan halaman ke tumpukan navigasi, `pushReplacement()` mengganti halaman teratas, dan `pop()` menutup halaman teratas. Kartu **Tambah Pengalaman** menggunakan `push()` untuk membuka formulir agar pengguna dapat kembali dengan tombol kembali perangkat. Opsi **Home** di drawer menggunakan `pushReplacement()` untuk mengganti halaman aktif dengan `MyHomePage`.
+1. Pada model `Experience`, `FieldRename.snake` memetakan `startedAt` ke `started_at` secara otomatis. Ini mencegah Django menolak formulir karena widget salah mengirim nama field tanggal. `@JsonKey(includeToJson: false)` membuat Flutter tetap bisa membaca `id` dari respons, tetapi mengabaikannya saat POST karena Django yang membuat ID.
 
-> 2. Bagaimana susunan `Scaffold`, `AppBar`, dan `Drawer` membantu menjaga struktur halaman tetap konsisten? Berikan satu contoh penggunaan warna tema portofolio di lebih dari satu halaman.
+> 2. Mengapa `Future` yang diteruskan ke `FutureBuilder` harus diinisialisasi di dalam `initState()` alih-alih langsung di dalam `build()`, dan mengapa `ApiClient` sebaiknya melempar `ApiException` daripada mengembalikan `null` pada respons HTTP non-2xx?
 
-2. `Scaffold` menyediakan kerangka halaman, `AppBar` menempatkan judul di bagian atas, dan `Drawer` menyediakan menu navigasi yang sama. Halaman Home menggunakan warna primer dari tema berbasis indigo, sedangkan `AppBar` formulir Experience menggunakan `Colors.indigo`.
+2. `initState()` membuat `Future` sekali saat halaman dibuka, sehingga pemanggilan ulang `build()` tidak mengirim GET berulang. `ApiException` menyimpan kode status dan pesan kesalahan. Dengan begitu, aplikasi dapat membedakan daftar kosong dari permintaan gagal dan meminta login ulang jika menerima `401`.
 
-> 3. Mengapa tata letak tersebut dipilih untuk formulir? Jelaskan peran widget pengatur jarak dan widget penggulir ketika ruang layar terbatas.
+> 3. Bandingkan `SessionAuthentication` milik Django (dari Tutorial 04/07) dengan `TokenAuthentication` milik DRF (dari Tutorial 10). Mengapa `myportfolio_mobile` menggunakan `TokenAuthentication` sementara `SessionAuthentication` tetap diaktifkan pada backend Django?
 
-3. `Column` menyusun kolom agar mudah diisi dari atas ke bawah. `Padding` memberi jarak antarinput, sedangkan `SingleChildScrollView` memungkinkan pengguna menggulir hingga tombol **Simpan** saat layar sempit atau papan ketik terbuka.
+3. `SessionAuthentication` memakai cookie sesi yang dikirim browser dan memerlukan token CSRF untuk operasi tulis. Pada Flutter, `AuthState` menyimpan token dan `ApiClient` mengirimkannya melalui header `Authorization: Token <key>` saat pengguna menekan **Save**. Backend mendukung keduanya agar Flutter dapat login melalui API dan web Django tetap menggunakan sesi.
 
-> 4. Apa peran `GlobalKey<FormState>`, `validator`, dan `validate()` saat tombol Simpan ditekan? Berikan satu contoh nilai yang ditolak oleh validasi dan jelaskan mengapa memilih jenis input atau papan ketik saja belum cukup.
+> 4. Jelaskan peran job `build` (`very_good_workflows`) dan `build_apk` dalam pipeline `.github/workflows/main.yaml` milikmu (termasuk pemeriksaan apa saja yang dijalankan `very_good_workflows` di balik layar). Mengapa berkas `*.g.dart` dimasukkan ke `.gitignore` meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?
 
-4.`GlobalKey<FormState>` memberi akses ke status formulir. Saat tombol **Simpan** ditekan, `validate()` menjalankan `validator` setiap kolom. Misalnya, nama berisi `"   "` ditolak karena kosong setelah `trim()`. Jenis papan ketik hanya memudahkan pengetikan. Aturan wajib isi dan batas panjang tetap perlu diperiksa melalui validasi. 
+4. Job `build` menghasilkan serializer, memeriksa format kode, menjalankan `flutter analyze`, serta menjalankan tes dan menghitung coverage. Setelah `build` berhasil, `build_apk` membuat APK release dan mengunggahnya sebagai `app-release-apk`. Berkas `*.g.dart` diabaikan Git karena dapat dibuat ulang dari model sumber. Setiap job menjalankan `build_runner` sendiri karena keduanya memakai lingkungan yang terpisah.
 
 ### AI Disclosure
 
-Pengerjaan tugas ini dibantu dengan Gen AI (ChatGPT) untuk memahami konsep Flutter dan membuat test.
+Pengerjaan tugas ini dibantu dengan Gen AI (ChatGPT) untuk memahami materi, meninjau kode, dan menyusun dokumentasi tugas ini.
 
--[ChatGPT](https://chatgpt.com/share/6b0409a2-c010-83ec-8925-e8c0f8ad552a)
+- [ChatGPT](https://chatgpt.com/share/6b0d8c6b-86b4-83ec-be06-cb67bf129097)
 
 ### Penggunaan AI
 
-- Membuat test
+- Menyesuaikan model dan tampilan detail Project serta Experience dengan data dari Django.
+- Membantu menyusun jawaban tugas reflektif
 
 ### Referensi
 
