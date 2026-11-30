@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_state.dart';
+import '../widgets/registration_link.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -71,6 +72,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ElevatedButton(
               onPressed: _busy ? null : _submit,
               child: Text(_busy ? 'Memproses...' : 'Masuk'),
+            ),
+            TextButton(
+              onPressed: _busy ? null : () => openRegistration(context),
+              child: const Text('Register'),
             ),
           ],
         ),

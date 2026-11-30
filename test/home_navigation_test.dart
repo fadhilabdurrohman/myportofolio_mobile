@@ -41,14 +41,16 @@ Future<void> login(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Home menampilkan identitas dan lima kartu menu', (tester) async {
+  testWidgets('Home menampilkan identitas dan enam kartu menu untuk tamu', (
+    tester,
+  ) async {
     await bukaHome(tester);
 
     expect(find.text('MyPortfolio'), findsOneWidget);
     expect(find.text('2506656690'), findsOneWidget);
     expect(find.text('Fadhil Abdurrohman'), findsOneWidget);
     expect(find.text('PBP B'), findsOneWidget);
-    expect(find.byType(ItemCard), findsNWidgets(5));
+    expect(find.byType(ItemCard), findsNWidgets(6));
 
     for (final nama in [
       'Lihat Proyek',
@@ -56,6 +58,7 @@ void main() {
       'Lihat Pengalaman',
       'Tambah Pengalaman',
       'Login',
+      'Register',
     ]) {
       expect(find.widgetWithText(ItemCard, nama), findsOneWidget);
     }
@@ -141,6 +144,18 @@ void main() {
     expect(find.widgetWithText(ItemCard, 'Logout'), findsOneWidget);
   });
 
+  testWidgets('Register tersedia di drawer dan halaman login', (tester) async {
+    await bukaHome(tester);
+    await bukaDrawer(tester);
+
+    expect(find.widgetWithText(ListTile, 'Register'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ListTile, 'Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextButton, 'Register'), findsOneWidget);
+  });
+
   testWidgets('Setelah logout, membuka formulir meminta login lagi', (
     tester,
   ) async {
@@ -149,9 +164,11 @@ void main() {
     await login(tester);
 
     expect(find.widgetWithText(ItemCard, 'Logout'), findsOneWidget);
+    expect(find.widgetWithText(ItemCard, 'Register'), findsNothing);
 
     await tekanKartu(tester, 'Logout');
     expect(find.widgetWithText(ItemCard, 'Login'), findsOneWidget);
+    expect(find.widgetWithText(ItemCard, 'Register'), findsOneWidget);
 
     await tekanKartu(tester, 'Tambah Pengalaman');
     expect(find.byType(LoginScreen), findsOneWidget);

@@ -34,11 +34,16 @@ class MyHomePage extends StatelessWidget {
         loggedIn ? Icons.logout : Icons.login,
         Colors.red.shade700,
       ),
+      if (!loggedIn)
+        ItemHomepage(
+          'Register',
+          Icons.person_add_outlined,
+          Colors.teal.shade700,
+        ),
     ];
 
-    // Scaffold menyediakan struktur visual dasar halaman (AppBar, Body, SnackBar).
+    // Scaffold menyediakan struktur visual dasar halaman.
     return Scaffold(
-      // AppBar menampilkan bar bagian atas halaman aplikasi.
       appBar: AppBar(
         title: const Text(
           'MyPortfolio',
@@ -47,7 +52,6 @@ class MyHomePage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       drawer: const LeftDrawer(),
-      // Body halaman utama dengan padding di sekelilingnya.
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
@@ -65,7 +69,6 @@ class MyHomePage extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -76,7 +79,6 @@ class MyHomePage extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(height: 16.0),
 
               // Bagian tengah: pesan sambutan dan kisi tombol menu portofolio.
@@ -93,8 +95,6 @@ class MyHomePage extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                    // GridView menampilkan kartu tombol dalam tata letak kisi 3 kolom.
                     GridView.count(
                       primary: false,
                       physics: const NeverScrollableScrollPhysics(),
@@ -103,7 +103,6 @@ class MyHomePage extends StatelessWidget {
                       mainAxisSpacing: 10,
                       childAspectRatio: 4,
                       crossAxisCount: 2,
-                      // shrinkWrap agar ukuran kisi menyesuaikan tinggi konten anak.
                       shrinkWrap: true,
                       children: items.map((ItemHomepage item) {
                         return ItemCard(item);
@@ -121,7 +120,6 @@ class MyHomePage extends StatelessWidget {
 }
 
 class InfoCard extends StatelessWidget {
-  // Kartu informasi yang menampilkan judul (title) dan isi (content).
   final String title;
   final String content;
 
@@ -130,13 +128,10 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      // Memberikan efek bayangan kartu elevasi 2 unit.
       elevation: 2.0,
       child: Container(
-        // Menyesuaikan lebar kartu dengan proporsi layar (dibagi 3.5).
         width: double.infinity,
         padding: const EdgeInsets.all(8.0),
-        // Menyusun teks title dan content secara vertikal.
         child: Row(
           children: [
             SizedBox(
