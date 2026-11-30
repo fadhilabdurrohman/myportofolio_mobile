@@ -56,6 +56,8 @@ class LeftDrawer extends StatelessWidget {
             loggedIn ? Icons.logout : Icons.login,
             loggedIn ? 'Logout' : 'Login',
           ),
+          if (!loggedIn)
+            tile('Register', Icons.person_add_outlined, 'Register'),
         ],
       ),
     );

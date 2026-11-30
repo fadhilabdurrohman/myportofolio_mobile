@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/experience.dart';
 import '../widgets/portofolio_form.dart';
+import 'portofolio_lists.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -31,6 +32,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     return PortfolioForm(
       title: 'Add Experience Form',
       successTitle: 'Experience berhasil ditambahkan!',
+      listPageBuilder: (_) => const ExperienceListScreen(),
       fields: [
         inputField(
           'Nama Experience',

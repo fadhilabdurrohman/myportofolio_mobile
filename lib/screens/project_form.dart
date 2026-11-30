@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/project.dart';
 import '../widgets/portofolio_form.dart';
+import 'portofolio_lists.dart'; // Menyediakan ProjectListScreen.
 
 class ProjectFormPage extends StatefulWidget {
   const ProjectFormPage({super.key});
@@ -31,6 +32,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     return PortfolioForm(
       title: 'Add Project Form',
       successTitle: 'Proyek berhasil ditambahkan!',
+      // Tombol Lihat daftar membuka daftar proyek terbaru dari Django.
+      listPageBuilder: (_) => const ProjectListScreen(),
       fields: [
         inputField(
           'Nama Proyek',

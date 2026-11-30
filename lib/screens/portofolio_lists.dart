@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/experience.dart';
 import '../models/project.dart';
 import '../services/api_client.dart';
+import '../services/auth_state.dart';
 import '../widgets/left_drawer.dart';
 
 class ProjectListScreen extends StatelessWidget {
@@ -14,20 +15,35 @@ class ProjectListScreen extends StatelessWidget {
     return _PortfolioList<Project>(
       title: 'Daftar Proyek',
       emptyMessage: 'Belum ada proyek.',
-      load: (api) => api.getProjects(),
+      load: (api, token) => api.getProjects(token: token),
       name: (p) => p.title,
       subtitle: (p) => '${p.projectType} · ${p.year}\n${p.description}',
-      detail: (p) => _DetailPage(
-        title: p.title,
-        imageUrl: p.thumbnail,
-        fields: {
-          'Jenis proyek': p.projectType,
-          'Tahun': '${p.year}',
-          'Deskripsi': p.description,
-          'Tautan proyek': p.url ?? '',
-          'Jumlah bintang': '${p.starCount}',
-        },
-      ),
+      detail: (p) => ProjectDetailScreen(project: p),
+    );
+  }
+}
+
+class ProjectDetailScreen extends StatelessWidget {
+  const ProjectDetailScreen({super.key, required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = project.url?.trim() ?? '';
+    final thumbnail = project.thumbnail?.trim() ?? '';
+
+    return _DetailPage(
+      title: project.title,
+      imageUrl: thumbnail,
+      fields: {
+        'Jenis proyek': project.projectType,
+        'Tahun': '${project.year}',
+        'Deskripsi': project.description,
+        'Tautan proyek': url.isEmpty ? 'Tidak ada tautan' : url,
+        'Jumlah bintang': '${project.starCount}',
+        'Status bintang': project.isStarred ? 'Ya' : 'Tidak',
+      },
     );
   }
 }
@@ -40,22 +56,11 @@ class ExperienceListScreen extends StatelessWidget {
     return _PortfolioList<Experience>(
       title: 'Daftar Pengalaman',
       emptyMessage: 'Belum ada pengalaman.',
-      load: (api) => api.getExperiences(),
+      load: (api, token) => api.getExperiences(token: token),
       name: (e) => e.title,
       subtitle: (e) =>
           '${e.organization} · ${e.categoryLabel}\n${e.description}',
-      detail: (e) => _DetailPage(
-        title: e.title,
-        imageUrl: e.thumbnail,
-        fields: {
-          'Organisasi': e.organization,
-          'Kategori': e.categoryLabel,
-          'Tanggal mulai': e.startedAt,
-          'Tanggal selesai': e.endedAt ?? 'Masih berlangsung',
-          'Deskripsi': e.description,
-          'Jumlah bintang': '${e.starCount}',
-        },
-      ),
+      detail: (e) => ExperienceDetailScreen(experience: e),
     );
   }
 }
@@ -72,7 +77,7 @@ class _PortfolioList<T> extends StatefulWidget {
 
   final String title;
   final String emptyMessage;
-  final Future<List<T>> Function(ApiClient) load;
+  final Future<List<T>> Function(ApiClient, String?) load;
   final String Function(T) name;
   final String Function(T) subtitle;
   final Widget Function(T) detail;
@@ -83,15 +88,42 @@ class _PortfolioList<T> extends StatefulWidget {
 
 class _PortfolioListState<T> extends State<_PortfolioList<T>> {
   late Future<List<T>> _future;
+  String? _token;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.load(context.read<ApiClient>());
+    _token = context.read<AuthState>().token;
+    _future = _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Muat ulang saat login atau logout agar status bintang mengikuti akun.
+    final token = Provider.of<AuthState>(context).token;
+    if (token != _token) {
+      _token = token;
+      _future = _load();
+    }
+  }
+
+  Future<List<T>> _load() async {
+    final token = _token;
+    try {
+      return await widget.load(context.read<ApiClient>(), token);
+    } on ApiException catch (error) {
+      if (mounted && error.statusCode == 401 && token != null) {
+        // Setelah sesi dibersihkan, daftar dimuat kembali sebagai tamu.
+        context.read<AuthState>().clearIfCurrent(token);
+      }
+      rethrow;
+    }
   }
 
   Future<void> _reload() async {
-    final next = widget.load(context.read<ApiClient>());
+    final next = _load();
     setState(() => _future = next);
     try {
       await next;
@@ -189,6 +221,7 @@ class _DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = imageUrl?.trim() ?? '';
+
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: ListView(
@@ -210,6 +243,31 @@ class _DetailPage extends StatelessWidget {
               ),
         ],
       ),
+    );
+  }
+}
+
+class ExperienceDetailScreen extends StatelessWidget {
+  const ExperienceDetailScreen({super.key, required this.experience});
+
+  final Experience experience;
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbnail = experience.thumbnail?.trim() ?? '';
+
+    return _DetailPage(
+      title: experience.title,
+      imageUrl: thumbnail,
+      fields: {
+        'Organisasi': experience.organization,
+        'Kategori': experience.categoryLabel,
+        'Tanggal mulai': experience.startedAt,
+        'Tanggal selesai': experience.endedAt ?? 'Masih berlangsung',
+        'Deskripsi': experience.description,
+        'Jumlah bintang': '${experience.starCount}',
+        'Status bintang': experience.isStarred ? 'Ya' : 'Tidak',
+      },
     );
   }
 }

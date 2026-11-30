@@ -52,9 +52,19 @@ class ApiClient {
     throw ApiException(response.statusCode, message);
   }
 
-  Future<List<T>> _list<T>(String path, T Function(JsonMap) fromJson) async {
+  Future<List<T>> _list<T>(
+    String path,
+    T Function(JsonMap) fromJson, {
+    String? token,
+  }) async {
     final response = await _client
-        .get(_uri(path), headers: {'Accept': 'application/json'})
+        .get(
+          _uri(path),
+          headers: {
+            'Accept': 'application/json',
+            if (token != null) 'Authorization': 'Token $token',
+          },
+        )
         .timeout(_timeout);
 
     _check(response, 200);
@@ -76,10 +86,11 @@ class ApiClient {
         .timeout(_timeout);
   }
 
-  Future<List<Project>> getProjects() => _list('projects/', Project.fromJson);
+  Future<List<Project>> getProjects({String? token}) =>
+      _list('projects/', Project.fromJson, token: token);
 
-  Future<List<Experience>> getExperiences() =>
-      _list('experiences/', Experience.fromJson);
+  Future<List<Experience>> getExperiences({String? token}) =>
+      _list('experiences/', Experience.fromJson, token: token);
 
   Future<Project> createProject(
     Project project, {

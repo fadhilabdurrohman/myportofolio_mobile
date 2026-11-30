@@ -22,7 +22,7 @@
 
 Pengerjaan tugas ini dibantu dengan Gen AI (ChatGPT) untuk memahami konsep Flutter, membantu implementasi tabel identitas dan gambar, menyesuaikan tampilan antarmuka, serta menyusun jawaban pertanyaan reflektif.
 
--[ChatGPT](https://chatgpt.com/share/6b0409a2-c010-83ec-8925-e8c0f8ad552a)
+- [ChatGPT](https://chatgpt.com/share/6b0409a2-c010-83ec-8925-e8c0f8ad552a)
 
 ### Penggunaan AI
 
