@@ -41,9 +41,9 @@ void periksaRequest(List<http.Request> requests, String path) {
     ['POST $path', 'GET $path'],
   );
 
-  // POST menyertakan token, sedangkan GET daftar bersifat publik.
+  // Pengguna masih login ketika membuka daftar setelah menyimpan.
   expect(requests[0].headers['Authorization'], 'Token $testToken');
-  expect(requests[1].headers['Authorization'], isNull);
+  expect(requests[1].headers['Authorization'], 'Token $testToken');
 }
 
 void main() {
@@ -72,7 +72,7 @@ void main() {
     periksaRequest(requests, '/api/v1/projects/');
   });
 
-  testWidgets('Experience baru muncul dan detail menampilkan ID dari server', (
+  testWidgets('Experience baru muncul dan detail menyembunyikan ID', (
     tester,
   ) async {
     final requests = <http.Request>[];
@@ -94,65 +94,64 @@ void main() {
 
     periksaRequest(requests, '/api/v1/experiences/');
 
-    expect(find.text('ID'), findsOneWidget);
+    expect(find.text('ID'), findsNothing);
+    expect(find.text('Pemberi bintang'), findsNothing);
     expect(
       find.byWidgetPredicate(
         (widget) =>
             widget is SelectableText &&
             widget.data == '762dde5d-f7d6-47b4-bae7-000000000001',
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 
-  testWidgets('Token kedaluwarsa meminta login dan formulir bisa dikirim ulang', (
-    tester,
-  ) async {
-    final postTokens = <String?>[];
+  testWidgets(
+    'Token kedaluwarsa meminta login dan formulir bisa dikirim ulang',
+    (tester) async {
+      final postTokens = <String?>[];
 
-    await tester.pumpWidget(
-      formApp(
-        const ExperienceFormPage(),
-        initialToken: 'token-lama',
-        inspect: (request) {
-          if (request.method == 'POST' &&
-              request.url.path == '/api/v1/experiences/') {
-            postTokens.add(request.headers['Authorization']);
-          }
-        },
-      ),
-    );
+      await tester.pumpWidget(
+        formApp(
+          const ExperienceFormPage(),
+          initialToken: 'token-lama',
+          inspect: (request) {
+            if (request.method == 'POST' &&
+                request.url.path == '/api/v1/experiences/') {
+              postTokens.add(request.headers['Authorization']);
+            }
+          },
+        ),
+      );
 
-    await isiPengalaman(tester);
-    await tekanSave(tester);
+      await isiPengalaman(tester);
+      await tekanSave(tester);
 
-    // POST pertama ditolak. Aplikasi menghapus token lama dan membuka login.
-    final loginScreen = find.byType(LoginScreen);
-    expect(loginScreen, findsOneWidget);
+      final loginScreen = find.byType(LoginScreen);
+      expect(loginScreen, findsOneWidget);
 
-    final auth = tester.element(loginScreen).read<AuthState>();
-    expect(auth.token, isNull);
-    expect(postTokens, ['Token token-lama']);
+      final auth = tester.element(loginScreen).read<AuthState>();
+      expect(auth.token, isNull);
+      expect(postTokens, ['Token token-lama']);
 
-    await isiKolom(tester, 'Username', 'owner');
-    await isiKolom(tester, 'Password', 'test-password');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk'));
-    await tester.pumpAndSettle();
+      await isiKolom(tester, 'Username', 'owner');
+      await isiKolom(tester, 'Password', 'test-password');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk'));
+      await tester.pumpAndSettle();
 
-    // Setelah login, isian formulir masih tersedia untuk dikirim ulang.
-    expect(find.byType(ExperienceFormPage), findsOneWidget);
-    expect(auth.token, testToken);
-    expect(isiKolomSaatIni(tester, 'Nama Experience'), 'Asisten Praktikum');
+      expect(find.byType(ExperienceFormPage), findsOneWidget);
+      expect(auth.token, testToken);
+      expect(isiKolomSaatIni(tester, 'Nama Experience'), 'Asisten Praktikum');
 
-    // Majukan waktu tes hingga SnackBar "Sesi berakhir" selesai tampil.
-    // Setelah animasi penutup selesai, tombol Save dapat diketuk kembali.
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
+      // Tunggu SnackBar sesi berakhir agar tombol Save bisa diketuk kembali.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
 
-    await tekanSave(tester);
+      await tekanSave(tester);
 
-    expect(postTokens, ['Token token-lama', 'Token $testToken']);
-    expect(find.text('Experience berhasil ditambahkan!'), findsOneWidget);
-  });
+      expect(postTokens, ['Token token-lama', 'Token $testToken']);
+      expect(find.text('Experience berhasil ditambahkan!'), findsOneWidget);
+    },
+  );
 }
