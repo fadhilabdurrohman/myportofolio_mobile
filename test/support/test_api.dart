@@ -19,19 +19,23 @@ http.Response jsonResponse(Object data, int status) {
 }
 
 ApiClient fakeApi({void Function(http.Request)? inspect}) {
+  // Setiap pemanggilan fakeApi() dimulai dengan dua daftar kosong.
+  final collections = <String, List<Map<String, dynamic>>>{
+    '/api/v1/projects/': [],
+    '/api/v1/experiences/': [],
+  };
+
   final client = MockClient((request) async {
     inspect?.call(request);
 
     final path = request.url.path;
-    final isCollection =
-        path == '/api/v1/projects/' || path == '/api/v1/experiences/';
+    final collection = collections[path];
 
-    // Kedua daftar dapat dibaca tanpa login.
-    if (request.method == 'GET' && isCollection) {
-      return jsonResponse([], 200);
+    // Daftar dapat dibaca tanpa token.
+    if (request.method == 'GET' && collection != null) {
+      return jsonResponse(collection, 200);
     }
 
-    // Akun untuk tes navigasi dan login.
     if (request.method == 'POST' && path == '/api/v1/auth/token/') {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
 
@@ -44,7 +48,6 @@ ApiClient fakeApi({void Function(http.Request)? inspect}) {
       }, 400);
     }
 
-    // Membuat data dan logout membutuhkan token.
     if (request.headers['Authorization'] != 'Token $testToken') {
       return jsonResponse({'detail': 'Invalid token.'}, 401);
     }
@@ -53,14 +56,19 @@ ApiClient fakeApi({void Function(http.Request)? inspect}) {
       return http.Response('', 204);
     }
 
-    if (request.method == 'POST' && isCollection) {
+    if (request.method == 'POST' && collection != null) {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
+      final sequence = (collection.length + 1).toString().padLeft(12, '0');
 
-      return jsonResponse({
+      // Seperti Django, server menetapkan ID setelah entri berhasil disimpan.
+      final saved = <String, dynamic>{
         ...body,
-        'id': '762dde5d-f7d6-47b4-bae7-860e0052e579',
+        'id': '762dde5d-f7d6-47b4-bae7-$sequence',
         'star_count': 0,
-      }, 201);
+      };
+
+      collection.add(saved);
+      return jsonResponse(saved, 201);
     }
 
     return jsonResponse({'detail': 'Not found.'}, 404);
@@ -69,9 +77,11 @@ ApiClient fakeApi({void Function(http.Request)? inspect}) {
   return ApiClient(client: client);
 }
 
-// Membuka satu formulir dengan kondisi pengguna sudah login.
-// Dengan demikian, tes formulir bisa fokus pada validasi dan data POST.
-Widget formApp(Widget page, {void Function(http.Request)? inspect}) {
+Widget formApp(
+  Widget page, {
+  void Function(http.Request)? inspect,
+  String? initialToken = testToken,
+}) {
   final api = fakeApi(inspect: inspect);
   addTearDown(api.close);
 
@@ -79,7 +89,7 @@ Widget formApp(Widget page, {void Function(http.Request)? inspect}) {
     providers: [
       Provider<ApiClient>.value(value: api),
       ChangeNotifierProvider<AuthState>(
-        create: (_) => AuthState(api, initialToken: testToken),
+        create: (_) => AuthState(api, initialToken: initialToken),
       ),
     ],
     child: MaterialApp(home: page),
