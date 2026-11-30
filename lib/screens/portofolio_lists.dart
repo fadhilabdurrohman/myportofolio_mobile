@@ -205,14 +205,16 @@ class _DetailPage extends StatelessWidget {
 
 class ExperienceDetailScreen extends StatelessWidget {
   const ExperienceDetailScreen({super.key, required this.experience});
+
   final Experience experience;
 
   @override
   Widget build(BuildContext context) {
     final thumbnail = experience.thumbnail?.trim() ?? '';
+    final starredByNames = experience.starredByNames.trim();
 
     return _DetailPage(
-      title: experience.title, 
+      title: experience.title,
       imageUrl: thumbnail,
       fields: {
         'ID': experience.id ?? 'Tidak tersedia',
@@ -223,6 +225,10 @@ class ExperienceDetailScreen extends StatelessWidget {
         'Deskripsi': experience.description,
         'URL gambar': thumbnail.isEmpty ? 'Tidak ada gambar' : thumbnail,
         'Jumlah bintang': '${experience.starCount}',
+        'Status bintang (is_starred)': experience.isStarred ? 'Ya' : 'Tidak',
+        'Pemberi bintang': starredByNames.isEmpty
+            ? 'Belum ada'
+            : starredByNames,
       },
     );
   }

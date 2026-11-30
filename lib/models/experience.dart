@@ -23,6 +23,8 @@ class Experience {
     this.endedAt,
     this.thumbnail,
     this.starCount = 0,
+    this.isStarred = false,
+    this.starredByNames = '',
   });
 
   @JsonKey(includeToJson: false)
@@ -36,8 +38,15 @@ class Experience {
   final String? endedAt;
   final String? thumbnail;
 
+  // Informasi bintang dibaca dari respons Django.
   @JsonKey(includeToJson: false)
   final int starCount;
+
+  @JsonKey(includeToJson: false)
+  final bool isStarred;
+
+  @JsonKey(includeToJson: false)
+  final String starredByNames;
 
   String get categoryLabel => experienceCategories[category] ?? category;
 
