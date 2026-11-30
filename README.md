@@ -124,7 +124,10 @@ cd myportofolio_mobile
 
 ```bash
 flutter pub get
+dart run build_runner build
 ```
+
+`build_runner` menghasilkan `project.g.dart` dan `experience.g.dart` untuk konversi data JSON dari Django. Jalankan kembali perintah kedua setelah mengubah model.
 
 ### 7. Periksa perangkat
 
