@@ -138,11 +138,21 @@ Pastikan perangkat `Chrome (web)` dengan ID `chrome` tersedia.
 
 ### 8. Jalankan aplikasi
 
+Jalankan Flutter di Chrome dengan backend Django yang sudah di-deploy di PWS:
+
 ```bash
-flutter run -d chrome
+flutter run -d chrome --web-port=7357 --dart-define=API_BASE_URL=https://fadhil-abdurrohman-myportofolio.pws.cs.ui.ac.id
 ```
 
+- [Repositori backend Django](https://github.com/fadhilabdurrohman/myportofolio)
+- [API Project](https://fadhil-abdurrohman-myportofolio.pws.cs.ui.ac.id/api/v1/projects/)
+- [API Experience](https://fadhil-abdurrohman-myportofolio.pws.cs.ui.ac.id/api/v1/experiences/)
+
 ### 9. Periksa kode
+
+```bash
+flutter test
+```
 
 ```bash
 flutter analyze
