@@ -17,17 +17,38 @@ class ProjectListScreen extends StatelessWidget {
       load: (api) => api.getProjects(),
       name: (p) => p.title,
       subtitle: (p) => '${p.projectType} · ${p.year}\n${p.description}',
-      detail: (p) => _DetailPage(
-        title: p.title,
-        imageUrl: p.thumbnail,
-        fields: {
-          'Jenis proyek': p.projectType,
-          'Tahun': '${p.year}',
-          'Deskripsi': p.description,
-          'Tautan proyek': p.url ?? '',
-          'Jumlah bintang': '${p.starCount}',
-        },
-      ),
+      detail: (p) => ProjectDetailScreen(project: p),
+    );
+  }
+}
+
+class ProjectDetailScreen extends StatelessWidget {
+  const ProjectDetailScreen({super.key, required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = project.url?.trim() ?? '';
+    final thumbnail = project.thumbnail?.trim() ?? '';
+    final starredByNames = project.starredByNames.trim();
+
+    return _DetailPage(
+      title: project.title,
+      imageUrl: thumbnail,
+      fields: {
+        'ID': project.id ?? 'Tidak tersedia',
+        'Jenis proyek': project.projectType,
+        'Tahun': '${project.year}',
+        'Deskripsi': project.description,
+        'Tautan proyek': url.isEmpty ? 'Tidak ada tautan' : url,
+        'URL gambar': thumbnail.isEmpty ? 'Tidak ada gambar' : thumbnail,
+        'Jumlah bintang': '${project.starCount}',
+        'Status bintang (is_starred)': project.isStarred ? 'Ya' : 'Tidak',
+        'Pemberi bintang': starredByNames.isEmpty
+            ? 'Belum ada'
+            : starredByNames,
+      },
     );
   }
 }
